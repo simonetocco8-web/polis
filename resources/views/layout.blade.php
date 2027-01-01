@@ -22,22 +22,24 @@
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body itemscope itemtype="https://schema.org/WebPage">
+<body class="{{ $discovery ?? false ? 'discovery' : '' }}" itemscope itemtype="https://schema.org/WebPage">
 <meta itemprop="url" content="{{ $canonical }}">
 <a class="skip" href="#contenuto">{{ __('ui.skip') }}</a>
 <header class="masthead">
     <div class="shell masthead-inner">
-        <a class="brand" href="{{ route('home') }}" aria-label="POLIS AI, {{ __('ui.home') }}"><img src="/brand/mark.svg" width="38" height="38" alt=""><span>POLIS AI</span></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="POLIS AI, {{ __('ui.home') }}">
+            <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#11504a"/><path fill="#f9edcd" d="M7 25V14L13 11V25ZM15 25V9L21 6V25ZM23 25V16L29 13V25Z"/></svg>
+            <span>POLIS</span>
+        </a>
         <nav class="main-nav" aria-label="Navigazione principale">
-            @foreach(['project','philosophy','nova','constitution','method'] as $key)
-                <a @if(request()->routeIs($key, $key.'.*')) aria-current="page" @endif href="{{ route($key) }}">{{ __('ui.nav.'.$key) }}</a>
+            @foreach(__('ui.explore') + ['library' => __('ui.nav.library')] as $key => $label)
+                <a @if(request()->routeIs($key, $key.'.*')) aria-current="page" @endif href="{{ route($key) }}">{{ $label }}</a>
             @endforeach
-            <a class="nav-library" href="{{ route('library') }}">{{ __('ui.nav.library') }} @include('partials.arrow')</a>
         </nav>
         <details class="mobile-nav">
             <summary>{{ __('ui.menu') }}</summary>
             <nav aria-label="Navigazione mobile">
-                @foreach(__('ui.nav') as $key => $label)
+                @foreach(__('ui.explore') + __('ui.nav') as $key => $label)
                     <a @if(request()->routeIs($key, $key.'.*')) aria-current="page" @endif href="{{ route($key) }}">{{ $label }}</a>
                 @endforeach
             </nav>
@@ -51,7 +53,7 @@
     <div class="shell footer-grid">
         <div><a class="brand" href="{{ route('home') }}"><img src="/brand/mark.svg" width="38" height="38" alt=""><span>POLIS AI</span></a><p>Progetto indipendente di ricerca sperimentale · Dal 2026</p><p>{{ config('polis.status') }}</p></div>
         <nav aria-label="Risorse">
-            @foreach(['library','simulator','observatory','journal','transparency','privacy','accessibility'] as $key)
+            @foreach(array_keys(__('ui.nav')) as $key)
                 <a href="{{ route($key) }}">{{ __('ui.nav.'.$key) }}</a>
             @endforeach
         </nav>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Documents\Library;
 use App\Documents\Markdown;
+use App\Portal\AggregateReader;
+use App\Portal\Bulletin;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,9 +21,19 @@ final class PortalController
 
     public function __construct(private Library $library, private Markdown $markdown) {}
 
-    public function home(): View
+    public function home(AggregateReader $reader): View
     {
-        return view('home', [
+        return view('home', ['bulletin' => $reader->read(), 'title' => 'Una nazione immaginaria. Domande reali.']);
+    }
+
+    public function city(): View
+    {
+        return view('portal.city', ['title' => 'La città di POLIS', 'bulletin' => Bulletin::demo()]);
+    }
+
+    public function foundations(): View
+    {
+        return view('foundations', [
             'documents' => $this->library->documents(),
             'parameters' => [
                 'Cittadini' => '100.000', 'Imprese' => '5.000', 'PIL iniziale' => '€3 mld',
@@ -79,6 +91,9 @@ final class PortalController
     public function sitemap(): Response
     {
         $paths = ['/', '/costituzione', '/biblioteca', '/diario', route('method.scenarios', [], false), route('method.indicators', [], false), route('method.index', [], false), ...array_values(self::PAGES)];
+        foreach (['foundations', 'city', 'story', 'quiz', 'bulletin', 'research', 'press', 'credit'] as $name) {
+            $paths[] = route($name, [], false);
+        }
         $paths[] = route('nova.economy', [], false);
         $paths[] = route('nova.stability', [], false);
         $paths[] = route('nova.institutions', [], false);

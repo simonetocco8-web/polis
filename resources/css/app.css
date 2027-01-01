@@ -2,6 +2,7 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/source-serif-4/wght.css";
 @import "@fontsource-variable/source-serif-4/wght-italic.css";
+@import "./portal.css";
 @theme {
   --color-obsidian: #111820;
   --color-night: #203244;

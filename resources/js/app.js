@@ -1,3 +1,6 @@
+import './portal.js';
+import './credit.js';
+
 for (const button of document.querySelectorAll('[data-action]')) {
     const action = button.dataset.action;
     if (action !== 'print' && !navigator.clipboard) continue;
