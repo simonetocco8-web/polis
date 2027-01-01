@@ -13,3 +13,4 @@
 /.phpstan-cache
 /test-results
 /playwright-report
+/storage/app/polis/

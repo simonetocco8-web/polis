@@ -8,7 +8,7 @@ test('homepage, navigazione, ricerca e accessibilità essenziale', async ({ page
         if (message.type() === 'error') errors.push(message.text());
     });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Il filosofo-re artificiale.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Una nazione immaginaria. Domande reali.');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Vai al contenuto' })).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);

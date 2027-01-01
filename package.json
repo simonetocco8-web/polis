@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "node --check resources/js/app.js",
+    "check": "node --check resources/js/app.js && node --check resources/js/portal.js && node --check resources/js/credit.js",
     "test:browser": "playwright test"
   },
   "devDependencies": {
