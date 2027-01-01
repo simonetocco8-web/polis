@@ -2,6 +2,12 @@
 
 Portale pubblico di un progetto indipendente di ricerca sul governo algoritmico. La fase 1 descrive l’ipotesi di ricerca, la Repubblica di Nova e il disegno sperimentale. Il portale funziona senza database, account, chiavi AI o servizi scientifici in esecuzione.
 
+## Esplorazione e ricerca
+
+La home introduce Nova. I percorsi pubblici comprendono `/citta`, `/bollettino`, `/storie/crisi-del-credito`, `/storie/credito-di-emergenza` e `/gioca`. La presentazione originaria si trova in `/fondamenti`. L’archivio `/ricerca` raccoglie metodo, fonti, limiti, dataset, istruzioni di citazione e accesso al laboratorio `/ricerca/esperimenti`. La scheda per i giornalisti è in `/stampa`.
+
+In assenza di una raccolta verificata, il bollettino mostra gli esempi W06 con la loro provenienza. Il [contratto JSON v1](docs/decisions/0003-portale-aggregati.md) descrive i controlli e la separazione dai fascicoli scientifici.
+
 ## Avvio locale
 
 Requisiti: PHP 8.4.1 o successivo della serie 8.4 con le estensioni richieste dal [framework Laravel](https://laravel.com/docs/13.x/deployment#server-requirements), Composer 2 e Node 22.12+ della serie 22 o Node 24. Per i test servono anche DOM, XMLWriter e XMLReader.
