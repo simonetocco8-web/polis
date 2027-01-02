@@ -3,12 +3,17 @@
 <div class="explore">
     <section class="welcome" data-scene>
         <div class="welcome-copy">
-            <p class="kicker">Esperimento di simulazione sociale</p>
-            <h1 itemprop="name">Una nazione<br> immaginaria.<br> <em>Domande reali.</em></h1>
-            <p itemprop="description">Come cambia la vita delle famiglie durante una crisi? Esplora Nova, la repubblica immaginaria di POLIS, e scopri quando l’intelligenza artificiale può dare un parere.</p>
+            <p class="kicker">POLIS · Un esperimento di governo</p>
+            <h1 itemprop="name">La prima nazione <em>governata dall’IA</em></h1>
+            <p itemprop="description">È l’idea alla base di POLIS. A Nova, una repubblica simulata, vogliamo scoprire se un’intelligenza artificiale può governare nell’interesse di tutti.</p>
+            <dl class="census">
+                <div><dt>Abitanti iniziali</dt><dd>100.000</dd></div>
+                <div><dt>Imprese</dt><dd>5.000</dd></div>
+                <div><dt>PIL iniziale</dt><dd>3 mld €</dd></div>
+            </dl>
             <div class="portal-actions">
                 <a class="pill" href="{{ route('city') }}">Esplora la città @include('partials.arrow')</a>
-                <a href="{{ route('research') }}">Metodo e dati</a>
+                <a href="#origini">Le origini di POLIS</a>
             </div>
         </div>
         <div class="horizon">
@@ -16,23 +21,27 @@
             <x-portal.light />
         </div>
     </section>
-    <p class="caption">Nova sul mare · Paesaggio di fantasia</p>
+    <x-portal.trends :bulletin="$bulletin" />
+    <section id="origini" class="paper mint">
+        <p class="kicker">Le origini di POLIS · Platone, Repubblica, libri III–V</p>
+        <h2>Può un’IA essere il filosofo-re?</h2>
+        <div class="pair">
+            <div><h3>L’utopia di Platone</h3><p>Chi governa dovrebbe cercare il bene comune. Per impedire favoritismi, Platone immaginava che i custodi della città vivessero senza una famiglia privata e con limiti severi alla proprietà personale.</p></div>
+            <div><h3>La domanda di POLIS</h3><p>Un’IA non ha figli da favorire o ricchezze da difendere. Può però ereditare i pregiudizi di chi la progetta. A Nova vogliamo vedere chi guadagna e chi perde quando cambia una regola.</p></div>
+        </div>
+        <a href="{{ route('foundations') }}">Dal pensiero di Platone al progetto →</a>
+    </section>
     <section aria-label="Bollettino in breve">
         <div class="portal-row">
-            <x-portal.status :bulletin="$bulletin" />
+            <strong>Pareri IA convalidati · {{ $bulletin->opinions() }}</strong>
             <a class="pill" href="{{ route('bulletin') }}">Leggi il bollettino @include('partials.arrow')</a>
         </div>
-        <dl class="highlights">
-            <div><dt>Tempo simulato · M{{ $bulletin->latest()['month'] }}</dt><dd>{{ $bulletin->latest()['month'] / 12 }} {{ $bulletin->latest()['month'] === 12 ? 'anno' : 'anni' }}</dd></div>
-            <div><dt>Cicli di 12 mesi</dt><dd>{{ count($bulletin->cycles) }}</dd></div>
-            <div><dt>Pareri AI convalidati</dt><dd>{{ $bulletin->opinions() }}</dd></div>
-        </dl>
     </section>
     <section>
         <h2>Da dove vuoi iniziare?</h2>
         <div class="paths">
             <x-portal.path label="01 / Storia" title="La crisi del credito" :url="route('story')" action="Segui la storia">Se il reddito mediano scende a zero, come possiamo misurare la povertà?</x-portal.path>
-            <x-portal.path label="02 / Sfida" title="E tu cosa dedurresti?" :url="route('quiz')" action="Mettiti alla prova">Tre indizi per capire che cosa ci racconta una statistica e quando conviene sospendere il giudizio.</x-portal.path>
+            <x-portal.path label="02 / Progetto" title="POLIS in breve" :url="route('press')" action="Apri la sala stampa">Come nasce Nova, cosa abbiamo già provato e cosa faremo dopo.</x-portal.path>
             <x-portal.path label="03 / Fonti" title="Dentro il modello" :url="route('research')" action="Apri l’archivio">Scopri quali dati provengono da Eurostat, quali sono ipotesi e come ripetere una prova tecnica.</x-portal.path>
         </div>
     </section>
@@ -48,9 +57,6 @@
             <p>È il valore della produzione diviso per il numero di abitanti. Due società con lo stesso PIL per abitante possono distribuire il reddito in modi molto diversi. <a href="{{ route('method.indicators') }}">Esplora gli altri indicatori</a>.</p>
         </details>
     </section>
-    <aside class="portal-row origin">
-        <div><p class="kicker">Le origini di POLIS AI</p><h2>Il filosofo-re artificiale.</h2></div>
-        <a href="{{ route('foundations') }}">Dal pensiero di Platone al progetto @include('partials.arrow')</a>
-    </aside>
+
 </div>
 @endsection

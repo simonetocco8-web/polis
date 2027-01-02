@@ -23,12 +23,12 @@ final class PortalController
 
     public function home(AggregateReader $reader): View
     {
-        return view('home', ['bulletin' => $reader->read(), 'title' => 'Una nazione immaginaria. Domande reali.']);
+        return view('home', ['bulletin' => $reader->read(), 'title' => 'La prima nazione governata dall’IA']);
     }
 
-    public function city(): View
+    public function city(AggregateReader $reader): View
     {
-        return view('portal.city', ['title' => 'La città di POLIS', 'bulletin' => Bulletin::demo()]);
+        return view('portal.city', ['title' => 'La città di POLIS', 'bulletin' => Bulletin::demo(), 'edition' => $reader->read()]);
     }
 
     public function foundations(): View
@@ -91,7 +91,7 @@ final class PortalController
     public function sitemap(): Response
     {
         $paths = ['/', '/costituzione', '/biblioteca', '/diario', route('method.scenarios', [], false), route('method.indicators', [], false), route('method.index', [], false), ...array_values(self::PAGES)];
-        foreach (['foundations', 'city', 'story', 'quiz', 'bulletin', 'research', 'press', 'credit'] as $name) {
+        foreach (['foundations', 'city', 'story', 'bulletin', 'research', 'press', 'credit'] as $name) {
             $paths[] = route($name, [], false);
         }
         $paths[] = route('nova.economy', [], false);

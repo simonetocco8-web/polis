@@ -25,7 +25,6 @@ Route::get('/bollettino', [BulletinController::class, 'show'])->name('bulletin')
 Route::get('/bollettino/{edition}.csv', [BulletinController::class, 'download'])->where('edition', 'demo|[0-9]{14}')->name('bulletin.csv');
 Route::view('/storie/crisi-del-credito', 'portal.story', ['title' => 'La crisi del credito'])->name('story');
 Route::view('/storie/credito-di-emergenza', 'portal.credit', ['title' => 'Il costo del credito di emergenza'])->name('credit');
-Route::view('/gioca', 'portal.quiz', ['title' => 'Leggi gli indizi'])->name('quiz');
 Route::view('/ricerca', 'portal.research', ['title' => 'Archivio scientifico'])->name('research');
 Route::view('/stampa', 'portal.press', ['title' => 'POLIS in breve'])->name('press');
 foreach (PortalController::PAGES as $name => $path) {

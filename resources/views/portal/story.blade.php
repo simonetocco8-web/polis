@@ -28,7 +28,6 @@
         <p>Le lacune compaiono anche senza aiuto. Da sole non bastano per stabilire se la proposta funzioni. Nel caso illustrato la valutazione si ferma prima di chiedere un parere all’AI.</p>
     </article>
     <div class="portal-actions">
-        <a class="pill" href="{{ route('quiz') }}">Prova il quiz →</a>
         <button type="button" class="pill no-print" hidden data-forecast>Scarica previsioni CSV ↓</button>
         <a href="{{ route('credit') }}">Esplora un altro esempio di credito</a>
     </div>

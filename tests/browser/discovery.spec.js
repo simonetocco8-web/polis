@@ -42,22 +42,16 @@ test('L’alternanza automatica si interrompe con la pausa', async ({ page }) =>
     await expect(page.locator('[data-light="night"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Il quiz è locale, spiega le soluzioni e ricomincia da zero', async ({ page }) => {
-    await page.goto('/gioca');
-    await page.waitForLoadState('networkidle');
-    const requests = [];
-    page.on('request', request => requests.push(request.url()));
-    for (const [index, answer] of [1, 0, 2].entries()) {
-        await page.locator('.option:visible').nth(answer).click();
-        await expect(page.locator('[role=status]:visible')).toContainText('Esatto');
-        await expect(page.locator('.option:visible').first()).toBeDisabled();
-        await page.getByRole('button', { name: index === 2 ? /Vedi punteggio/ : /Prossima/ }).click();
+test('Gli indicatori cambiano insieme e distinguono gli esempi', async ({ page }) => {
+    for (const url of ['/', '/citta']) {
+        await page.goto(url);
+        await expect(page.locator('.plot')).toHaveCount(6);
+        await page.locator('[data-prev]').click();
+        await expect(page.locator('.scrub output')).toContainText('M132');
+        await expect(page.locator('.plot').first()).toContainText('100.340');
+        await page.locator('[data-next]').click();
+        await expect(page.locator('.plot').nth(3)).toContainText('0,00');
     }
-    await expect(page.getByRole('heading', { name: '3 su 3' })).toBeFocused();
-    await page.getByRole('button', { name: 'Riprova' }).click();
-    await page.locator('.option:visible').first().click();
-    await expect(page.locator('[role=status]:visible')).toContainText('Risposta errata');
-    expect(requests).toEqual([]);
 });
 
 test('Bollettino e selezione dei confronti dimostrativi', async ({ page }) => {
@@ -80,7 +74,7 @@ test('Percorsi accessibili, collegamenti scientifici e larghezza del dispositivo
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    for (const path of ['/citta', '/storie/crisi-del-credito', '/storie/credito-di-emergenza', '/gioca', '/bollettino', '/stampa', '/ricerca']) {
+    for (const path of ['/citta', '/storie/crisi-del-credito', '/storie/credito-di-emergenza', '/bollettino', '/stampa', '/ricerca']) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(page.viewportSize().width);
@@ -93,12 +87,11 @@ test('Percorsi accessibili, collegamenti scientifici e larghezza del dispositivo
     expect(errors).toEqual([]);
 });
 
-test('Senza JavaScript restano leggibili schede, quiz e serie', async ({ browser, baseURL }) => {
+test('Senza JavaScript restano leggibili schede e serie', async ({ browser, baseURL }) => {
     const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
     await page.goto('/citta');
     await expect(page.locator('[data-place]:visible')).toHaveCount(4);
-    await page.goto('/gioca');
-    await expect(page.getByText('Soluzione')).toHaveCount(3);
+    await expect(page.locator('.trends tbody tr')).toHaveCount(3);
     await page.goto('/bollettino');
     await expect(page.locator('[data-cycle]:visible')).toHaveCount(3);
     await page.close();

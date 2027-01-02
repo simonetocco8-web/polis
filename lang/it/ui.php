@@ -9,7 +9,7 @@ return [
     'missing' => 'In attesa del documento originale',
     'explore' => [
         'home' => 'Home', 'bulletin' => 'Bollettino', 'city' => 'La città',
-        'story' => 'Storie', 'quiz' => 'Gioca', 'research' => 'Ricerca', 'press' => 'Stampa',
+        'story' => 'Storie', 'research' => 'Ricerca', 'press' => 'Stampa',
     ],
     'nav' => [
         'foundations' => 'Fondamenti',

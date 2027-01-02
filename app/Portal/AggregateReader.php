@@ -29,7 +29,7 @@ final class AggregateReader
             return Bulletin::demo('invalid');
         }
 
-        if (($data->version ?? null) !== 1 || ($data->status ?? null) !== 'verified'
+        if (! in_array($data->version ?? null, [1, 2], true) || ($data->status ?? null) !== 'verified'
             || ! is_string($data->verified_at ?? null) || str_contains($data->verified_at, "\0")
             || ! is_array($data->cycles ?? null)
             || count((array) $data) !== 4 || ! $data->cycles || count($data->cycles) > 600) {
@@ -46,7 +46,7 @@ final class AggregateReader
         $cycles = [];
         $previous = null;
         foreach ($data->cycles as $item) {
-            if (! is_object($item) || ! $this->valid((array) $item, $previous)) {
+            if (! is_object($item) || ! $this->valid((array) $item, $previous, $data->version)) {
                 return Bulletin::demo('invalid');
             }
             $cycles[] = $previous = (array) $item;
@@ -57,8 +57,20 @@ final class AggregateReader
             : new Bulletin('verified', $cycles, $date);
     }
 
-    private function valid(array $row, ?array $previous): bool
+    private function valid(array $row, ?array $previous, int $version): bool
     {
+        if ($version === 2) {
+            foreach (['mortality' => 1000, 'wellbeing' => 100] as $key => $limit) {
+                if (! array_key_exists($key, $row)) {
+                    return false;
+                }
+                $value = $row[$key];
+                if ($value !== null && ((! is_int($value) && ! is_float($value)) || $value < 0 || $value > $limit)) {
+                    return false;
+                }
+                unset($row[$key]);
+            }
+        }
         if (count($row) !== count(Bulletin::COLUMNS) || array_diff(Bulletin::COLUMNS, array_keys($row))
             || ! is_string($row['review']) || ! isset(Bulletin::REVIEWS[$row['review']])) {
             return false;

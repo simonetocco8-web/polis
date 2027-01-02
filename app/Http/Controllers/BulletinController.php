@@ -22,9 +22,12 @@ final class BulletinController
 
         return response()->streamDownload(static function () use ($bulletin, $stamp): void {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['edition', ...Bulletin::COLUMNS], escape: '');
+            $columns = array_key_exists('mortality', $bulletin->latest())
+                ? [...Bulletin::COLUMNS, 'mortality', 'wellbeing']
+                : Bulletin::COLUMNS;
+            fputcsv($out, ['edition', ...$columns], escape: '');
             foreach ($bulletin->cycles as $row) {
-                fputcsv($out, [$stamp, ...array_map(fn ($key) => $row[$key], Bulletin::COLUMNS)], escape: '');
+                fputcsv($out, [$stamp, ...array_map(fn ($key) => $row[$key], $columns)], escape: '');
             }
             fclose($out);
         }, "polis-bollettino-{$stamp}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

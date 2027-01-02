@@ -12,5 +12,7 @@ return [
     'features' => ['library' => true, 'journal' => true, 'simulation' => false, 'observatory' => false, 'governance' => false],
     'indexable' => env('APP_ENV') === 'production' && env('POLIS_INDEXABLE', false) && str_starts_with((string) env('APP_URL'), 'https://'),
     'content' => base_path('content'),
+    // Solo atti pubblici verificati, in ordine di pubblicazione decrescente.
+    'promulgated_laws' => [],
     'aggregates' => storage_path('app/polis/aggregates-v1.json'),
 ];

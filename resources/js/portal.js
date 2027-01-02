@@ -61,54 +61,6 @@ function selectPanel(root, links, panels, update) {
     select(current.hash.slice(1));
 }
 
-function setupQuiz(quiz) {
-    const questions = [...quiz.querySelectorAll('[data-question]')];
-    const summary = quiz.querySelector('[data-score]');
-    let score = 0;
-    function start() {
-        score = 0;
-        summary.hidden = true;
-        questions.forEach((question, index) => {
-            question.hidden = index !== 0;
-            question.querySelector('details').hidden = true;
-            question.querySelector('[role=status]').textContent = '';
-            question.querySelector('[data-next]').hidden = true;
-            question.querySelectorAll('.option').forEach(button => {
-                button.hidden = false;
-                button.disabled = false;
-            });
-        });
-    }
-
-    questions.forEach((question, index) => {
-        const next = question.querySelector('[data-next]');
-        const buttons = question.querySelectorAll('.option');
-        for (const option of buttons) {
-            option.addEventListener('click', () => {
-                const correct = option.hasAttribute('data-correct');
-                if (correct) score++;
-                for (const button of buttons) button.disabled = true;
-                const solution = question.querySelector('details').lastChild.textContent;
-                question.querySelector('[role=status]').textContent = (correct ? 'Esatto. ' : 'Risposta errata. ') + solution;
-                next.hidden = false;
-                next.focus();
-            });
-        }
-        next.addEventListener('click', () => {
-            question.hidden = true;
-            const target = questions[index + 1] ?? summary;
-            if (target === summary) summary.querySelector('h2').textContent = score + ' su ' + questions.length;
-            target.hidden = false;
-            target.querySelector('h2').focus();
-        });
-    });
-    quiz.querySelector('[data-restart]').addEventListener('click', () => {
-        start();
-        questions[0].querySelector('h2').focus();
-    });
-    start();
-}
-
 const scene = document.querySelector('[data-scene]');
 if (scene) setupScene(scene);
 const cycles = document.querySelector('[data-cycles]');
@@ -120,5 +72,101 @@ if (cycles) {
 }
 const island = document.querySelector('.island');
 if (island) selectPanel(island, island.querySelectorAll('[data-spot]'), document.querySelectorAll('[data-place]'));
-const quiz = document.querySelector('[data-quiz]');
-if (quiz) setupQuiz(quiz);
+
+function trends(root) {
+    const rows = JSON.parse(root.dataset.trends);
+    const demo = root.hasAttribute('data-example');
+    const slider = root.querySelector('input');
+    const back = root.querySelector('[data-prev]');
+    const next = root.querySelector('[data-next]');
+    const last = rows.length - 1;
+    slider.max = last;
+    slider.value = last;
+    slider.disabled = !last;
+    const series = [
+        ['population', 'Popolazione', 'abitanti', [100000, 100340, 100210]],
+        ['mortality', 'Mortalità', 'decessi per 1.000 abitanti', [8.4, 8.1, 8.7]],
+        ['wellbeing', 'Benessere', 'punti su 100', [67, 71, 69]],
+        ['cash_cent', 'Cassa', 'UM'],
+        ['debt_cent', 'Debito', 'UM'],
+        demo ? ['balance_cent', 'Saldo annuale', 'UM'] : ['employed', 'Occupazione', 'persone occupate'],
+    ];
+    const svg = (tag, attributes) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k,v] of Object.entries(attributes)) node.setAttribute(k, v);
+        return node;
+    };
+    const x = i => last ? 9 + 282 * i / last : 150;
+    const plots = series.map(([key, title, unit, example]) => {
+        const mock = demo && example;
+        const values = mock || rows.map(r => r[key] == null ? null : r[key] / (unit === 'UM' ? 100 : 1));
+        const present = values.filter(v => v != null);
+        const low = Math.min(...present);
+        const span = Math.max(...present) - low;
+        const y = v => span ? 61 - 50 * (v - low) / span : 36;
+        const card = document.createElement('div');
+        card.className = 'plot';
+        const label = document.createElement('strong');
+        label.textContent = title + (mock ? ' · Esempio' : '');
+        const value = document.createElement('b');
+        const detail = document.createElement('small');
+        detail.textContent = unit;
+        const graph = svg('svg', {viewBox:'0 0 300 72','aria-hidden':'true'});
+        const line = values.map((v,i) => v == null ? '' : (values[i-1] == null ? 'M' : 'L') + x(i) + ' ' + y(v)).join(' ');
+        graph.append(svg('path', {d:line,fill:'none',stroke:'currentColor','stroke-width':3}));
+        values.forEach((v,i) => {
+            if (v != null && (last < 40 || values[i-1] == null || values[i+1] == null))
+                graph.append(svg('circle',{cx:x(i),cy:y(v),r:3,fill:'currentColor'}));
+        });
+        const dot = svg('circle',{r:6,fill:'#b53b22',stroke:'white','stroke-width':2});
+        graph.append(dot);
+        graph.addEventListener('click', event => {
+            const box = graph.getBoundingClientRect();
+            slider.value = Math.round(((event.clientX-box.left)/box.width*300-9)*last/282);
+            paint();
+        });
+        const ends = document.createElement('small');
+        ends.textContent = present.length ? 'M' + rows[0].month + (last ? ' → M' + rows[last].month : '') : 'Serie non disponibile';
+        card.append(label,value,detail,graph,ends);
+        root.querySelector('.plots').append(card);
+        const format = new Intl.NumberFormat('it-IT',{minimumFractionDigits:unit === 'UM' ? 2 : 0, maximumFractionDigits:2});
+        return index => {
+            const n = values[index];
+            value.textContent = n == null ? 'n.d.' : format.format(n);
+            dot.setAttribute('cx',x(index));
+            dot.setAttribute('cy',n == null ? -20 : y(n));
+        };
+    });
+    function paint() {
+        const i = Number(slider.value);
+        const month = rows[i].month;
+        const text = 'Anno ' + month/12 + ' · M' + month;
+        root.querySelector('output').textContent = text;
+        slider.setAttribute('aria-valuetext',text);
+        back.disabled = i === 0;
+        next.disabled = i === last;
+        plots.forEach(update => update(i));
+    }
+    slider.addEventListener('input',paint);
+    back.onclick = () => { slider.stepDown(); paint(); };
+    next.onclick = () => { slider.stepUp(); paint(); };
+    paint();
+    root.querySelector('[data-dashboard]').hidden = false;
+}
+document.querySelectorAll('[data-trends]').forEach(trends);
+if (island && document.querySelector('[data-trends][data-example]')) {
+    const range = document.querySelector('[data-trends] input');
+    const links = [...cycles.querySelectorAll('[data-picker] a')];
+    links.forEach((link, index) => link.addEventListener('click', () => {
+        range.value = index;
+        range.dispatchEvent(new Event('input'));
+    }));
+    const syncMap = () => {
+        const link = links[Number(range.value)];
+        if (link.getAttribute('aria-current') !== 'true') link.click();
+    };
+    range.addEventListener('input', syncMap);
+    for (const button of document.querySelectorAll('.scrub button')) button.addEventListener('click', syncMap);
+    range.value = links.findIndex(link => link.getAttribute('aria-current') === 'true');
+    range.dispatchEvent(new Event('input'));
+}
