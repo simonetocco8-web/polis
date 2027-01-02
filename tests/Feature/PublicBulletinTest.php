@@ -106,10 +106,32 @@ final class PublicBulletinTest extends TestCase
         $this->get('/bollettino')->assertOk()->assertSee('Raccolta non valida')->assertDontSee('1.357');
     }
 
+    public function test_social_series_and_promulgated_laws(): void
+    {
+        $data = $this->fixture();
+        $data['version'] = 2;
+        foreach ($data['cycles'] as $index => $cycle) {
+            $data['cycles'][$index] = $cycle + ['mortality' => 8.5, 'wellbeing' => null];
+        }
+        file_put_contents($this->path, json_encode($data, JSON_THROW_ON_ERROR));
+        $this->get('/citta')->assertOk()->assertSee('8.5')->assertSee('Aggregati verificati');
+        $this->get('/bollettino')->assertDontSee('Articolo di prova');
+        config(['polis.promulgated_laws' => [[
+            'number' => 1, 'title' => 'Prova', 'approved_on' => '01/01/2026',
+            'promulgated_on' => '02/01/2026', 'reference' => 'TEST',
+            'articles' => [['title' => 'Articolo di prova', 'paragraphs' => ['Testo <test>']]],
+        ]]]);
+        $this->get('/bollettino')->assertSee('Approvata il 01/01/2026')->assertSee('Articolo di prova')->assertSee('Testo <test>');
+        $data['cycles'][0]['wellbeing'] = 101;
+        file_put_contents($this->path, json_encode($data, JSON_THROW_ON_ERROR));
+        $this->get('/')->assertSee('Raccolta non valida');
+    }
+
     public function test_new_pages_are_stateless_read_only_and_listed_in_the_sitemap(): void
     {
+        $this->get('/gioca')->assertNotFound();
         $sitemap = $this->get('/sitemap.xml')->assertOk();
-        foreach (['/citta', '/fondamenti', '/gioca', '/storie/crisi-del-credito', '/storie/credito-di-emergenza', '/bollettino', '/ricerca', '/stampa'] as $path) {
+        foreach (['/citta', '/fondamenti', '/storie/crisi-del-credito', '/storie/credito-di-emergenza', '/bollettino', '/ricerca', '/stampa'] as $path) {
             $sitemap->assertSee($path.'</loc>', false);
             $this->get($path)->assertOk()->assertHeaderMissing('Set-Cookie')->assertHeader('Content-Security-Policy');
             $this->post($path)->assertMethodNotAllowed();

@@ -7,6 +7,39 @@
         <h1>Come sta POLIS?</h1>
         <x-portal.status :bulletin="$bulletin" />
     </header>
+    <section id="leggi">
+        <p class="kicker">Repubblica di Nova · Gazzetta ufficiale della simulazione</p>
+        <h2>Leggi promulgate dall’IA</h2>
+        @forelse(config('polis.promulgated_laws', []) as $law)
+            <article class="law">
+                <header>
+                    <h3>Legge n. {{ $law['number'] }} · {{ $law['title'] }}</h3>
+                    <p>Approvata il {{ $law['approved_on'] }} · Promulgata il {{ $law['promulgated_on'] }}</p>
+                </header>
+                <p>Il Governo IA della Repubblica di Nova promulga la seguente legge.</p>
+                @foreach($law['articles'] as $article)
+                    <p><strong>Art. {{ $loop->iteration }} — {{ $article['title'] }}</strong></p>
+                    @foreach($article['paragraphs'] as $paragraph)
+                        <p>{{ $loop->iteration }}. {{ $paragraph }}</p>
+                    @endforeach
+                @endforeach
+                <p>Riferimento dell’atto · {{ $law['reference'] }}</p>
+            </article>
+        @empty
+            <p>Nessuna legge promulgata è disponibile nel registro pubblico. Un parere dell’IA da solo non ha valore di legge.</p>
+            <details class="paper">
+                <summary>Come leggerai una legge · Facsimile senza valore normativo</summary>
+                <article class="law">
+                    <header><h3>Esempio · Pubblicità dei conti di Nova</h3>
+                        <p>Numero, approvazione e promulgazione · non assegnati</p></header>
+                    <p><strong>Art. 1 — Oggetto</strong></p>
+                    <p>1. Il Tesoro pubblica, al termine di ciascun anno simulato, le entrate e le spese della Repubblica.</p>
+                    <p><strong>Art. 2 — Accesso ai dati</strong></p>
+                    <p>1. L’Osservatorio rende consultabili i dati nel Bollettino e indica le informazioni mancanti.</p>
+                </article>
+            </details>
+        @endforelse
+    </section>
     <div class="portal-row"><h2>Conti e società</h2><x-portal.cycles :cycles="$bulletin->cycles" /></div>
     <p>M indica il mese simulato. Ogni ciclo dura un anno. Le somme sono espresse in unità monetarie simulate (UM). «n.d.» indica un dato mancante.</p>
     <div aria-live="polite">

@@ -116,8 +116,6 @@ body .masthead-inner { min-height:86px }
 .months { display:grid; grid-template-columns:repeat(12,1fr); gap:4px }
 .months span { padding:.75rem 0; text-align:center; background:#badbcd; font: .83rem monospace; border-radius:.3rem }
 .months .gap { background:#f6c1a8; color:#702c1e }
-.explore .option { display:flex; justify-content:start; text-align:left; width:min(640px,100%); margin-block:.7rem; border-radius:12px }
-.option:disabled { background:#47615f; cursor:default }
 .explore summary { cursor:pointer; font-weight:650 }
 .explore select { display:block; background:white; border:1px solid #658881; padding:.6rem; border-radius:.6rem }
 [data-bars] > div { display:grid; grid-template-columns:3rem 1fr 4rem; align-items:center; gap:1rem; text-align:right; font-size:.9rem; font-variant-numeric:tabular-nums }
@@ -167,4 +165,42 @@ body .masthead-inner { min-height:86px }
     .portal-head,.welcome,.city-grid { background:white; color:black }
     .explore table { white-space:normal; font-size:9pt }
     .explore .moving { animation:none }
+}
+
+.census,.plots,.road { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
+.census { margin-top:1.6rem; gap:.5rem }
+.census div { display:flex; flex-direction:column-reverse; border-top:1px solid #679590; padding-top:.7rem }
+.census dd { color:#ffd192; font:clamp(1.23rem,2.1vw,2rem) var(--serif) }
+.census dt { font-size:.8rem }
+.trends { margin-block:2rem }
+.scrub { display:flex; gap:.75rem; align-items:center; margin:1rem 0 }
+.scrub input { flex:1; min-width:0; accent-color:#a23721; height:44px; cursor:pointer }
+.scrub output { font-weight:700; font-variant-numeric:tabular-nums }
+.scrub button:disabled { background:#47615f; cursor:default }
+.plot,.road li { background:#fff; border:1px solid #cddbd1; border-radius:1rem; padding:1.2rem; break-inside:avoid }
+.plot:nth-child(-n+3) { background:#dfede3 }
+.plot b,.road b { display:block; font:clamp(1.6rem,2.8vw,2.45rem) var(--serif); letter-spacing:-.04em }
+.plot svg { display:block; width:100%; cursor:crosshair; background:linear-gradient(transparent 49%,#aecac2 50%,transparent 51%) }
+.plot small { display:block; color:#385954 }
+.road { margin-block:1.3rem; list-style:none; padding:0; counter-reset:step }
+.road li::before { counter-increment:step; content:counter(step,decimal-leading-zero); font:700 1rem monospace; color:#953622 }
+.road li.done { background:#dfede3 }
+.road li.now { background:#f9e6d4 }
+.law { margin:1rem auto; border-block:3px double; padding:1rem; font-family:var(--serif) }
+.law header { text-align:center }
+.law p { margin-inline:auto }
+.island .pin::before { content:''; position:absolute; left:0; width:100%; top:100%; height:clamp(30px,6vw,78px) }
+@media (max-width:850px) {
+    .plots,.road { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:580px) {
+    .scrub { flex-wrap:wrap }
+    .scrub output { width:100%; text-align:center }
+    .plots { gap:.45rem }
+    .plot { padding:.65rem; font-size:.84rem }
+    .plot b { font-size:clamp(1rem,4.4vw,1.55rem) }
+    .road { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .plot svg circle:last-child { transition:cx .18s, cy .18s }
 }
