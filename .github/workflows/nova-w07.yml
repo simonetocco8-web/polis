@@ -1,0 +1,57 @@
+name: Nova W07 - pacchetto cPanel di prova
+on:
+  push:
+    branches: ['build/nova-32f49db-w07']
+    paths: ['.github/workflows/nova-w07.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32f49dbfbc3fcc031ed0c984df9a458d319e55d3
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, curl, fileinfo, intl, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compila e verifica in una directory temporanea
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "32f49dbfbc3fcc031ed0c984df9a458d319e55d3"
+          composer audit --locked
+          npm ci
+          npm audit --audit-level=high
+          npm run check
+          npm run build
+          out="$RUNNER_TEMP/nova"
+          bash scripts/package-cpanel.sh "$out" v0.9.0
+          cd "$out"
+          file=polis-ai-v0.9.0-cpanel.zip
+          zip -qd "$file" INSTALLAZIONE.txt
+          sha256sum "$file" | tee "$file.sha256"
+          unzip -q "$file" -d "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          test "$(cat REVISIONE.txt)" = "32f49dbfbc3fcc031ed0c984df9a458d319e55d3"
+          test -s public/build/manifest.json
+          test -s vendor/autoload.php
+          test ! -e .env
+          for module in documents research demos oikonomia stabilitas nomos archon theoria experimentum; do
+            php artisan "$module:validate"
+          done
+          php artisan route:list --json > "$RUNNER_TEMP/routes.json"
+          php -r '$u=array_column(json_decode(file_get_contents($argv[1]),true,512,JSON_THROW_ON_ERROR),"uri"); exit(array_diff(["citta","bollettino","ricerca","stampa","gioca"],$u)?1:0);' "$RUNNER_TEMP/routes.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-32f49db-cpanel
+          path: ${{ runner.temp }}/nova/*
+          if-no-files-found: error
+          retention-days: 7
+
